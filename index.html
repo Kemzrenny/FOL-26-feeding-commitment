@@ -273,33 +273,41 @@ const BRANCHES=['Ojodu','Abeokuta','Abuja','Ado-Ekiti','Canada','Ibadan','Igando
 const PACK=[['Members disposable plates','40 packs (100 pcs)',360000],['Pastors / VIP disposable plates','3 packs (100 pcs)',28500],['Soup bowls (swallow)','7 packs (300 pcs)',45500],['Members disposable spoons','30 packs (100 pcs)',30000],['Serviettes (napkins)','100 packs',32000],['Glory Homes plate nylons','5 packs (100 pcs)',17500],['White nylons for eba / swallow','10 packs (100 pcs)',5000]];
 const KOPS=[['Cooking gas refill (small)','5 a day',25000],['Detergent, soap & hypo','4 a day',50000],['Hand gloves & hair nets','1 set a day',7500],['Pepper & tomato grinding / fuel','Daily',75000],['Market transport & haulage','Daily',250000],['Volunteer welfare (meals & drinks)','Daily',75000],['Kitchen pure water (sachet)','10 bags a day',20000],['Cooking gas refill (cylinders)','2.5 a day',250000]];
 /* code, name, unit, need, price, group */
-const G=[['grain','Grains, tubers & bread','#eda60e'],['prot','Protein','#800d10'],['oil','Oils & seasoning','#b4d030'],['veg','Fresh produce & soup','#2d6562'],['water','Water','#96d0c2'],['pack','Packaging','#ec6d5e'],['kops','Kitchen operations','#6e5442']];
+const G=[['grain','Grains, bread & breakfast','#eda60e'],['prot','Protein','#800d10'],['oil','Oils, seasoning & drinks','#b4d030'],['veg','Fresh produce & soup','#2d6562'],['water','Water','#96d0c2'],['pack','Packaging','#ec6d5e'],['kops','Kitchen operations','#6e5442']];
 const ITEMS=[
-['01','Rice','Bags (50kg)',10,70000,'grain'],
+['01','Rice','Bags (50kg)',11,70000,'grain'],
 ['09','Yam','Bags',15,18000,'grain'],
 ['14','Semo / Swallow Flour (20kg)','Bags (20kg)',8,38000,'grain'],
 ['17','Oloyin Beans (Large)','Bags',3.5,75000,'grain'],
 ['18','Bread (Loaves)','Loaves',500,1400,'grain'],
+['27','Bread / Buns (pack of 8)','Packs',50,1500,'grain'],
+['28','Spaghetti (pack of 20)','Packs',2.5,20000,'grain'],
+['29','Moi Moi','Pieces',200,400,'grain'],
 ['10','Plantain','Clusters',5,30000,'grain'],
 ['22','Cows (Full)','Full cows',2,1200000,'prot'],
 ['23','Chicken','Cartons (10kg)',10,46000,'prot'],
-['21','Eggs','Crates (30 eggs)',34,6000,'prot'],
-['16','Stockfish','Packs',2,15000,'prot'],
-['12','Crayfish','Paints',5.5,8000,'prot'],
+['21','Eggs','Crates (30 eggs)',55,6000,'prot'],
+['16','Stockfish / Smoked Fish','Packs',4,15000,'prot'],
+['12','Crayfish','Paints',6,8000,'prot'],
 ['02','Palm Oil (25L)','Kegs (25L)',8.5,55000,'oil'],
-['19',"King's Oil (25L)",'Kegs (25L)',2.5,75000,'oil'],
+['19','King\'s Oil (25L)','Kegs (25L)',2.5,75000,'oil'],
+['30','Groundnut Oil','Bottles',12,2500,'oil'],
+['31','Red Oil','Bottles',6,1800,'oil'],
 ['06','Knorr Beef Cubes','Cartons',4.8,34000,'oil'],
+['32','Knorr Beef Cubes (packs)','Packs',3,2300,'oil'],
 ['20','Tomato Paste (Gino)','Packs',4,10000,'oil'],
-['07','Dangote Salt','Bags',0.6,30000,'oil'],
-['08','Dry Spices (Thyme, Curry, Garlic)','Packs',6,8500,'oil'],
-['03','Fresh Pepper (Ata Rodo)','Baskets',4.5,35000,'veg'],
-['04','Bawa Pepper (Tatashe)','Bags',4,25000,'veg'],
+['07','Dangote Salt','Bags',1,30000,'oil'],
+['08','Dry Spices (Thyme, Curry, Garlic)','Packs',7,8500,'oil'],
+['33','3-in-1 Milo','Cartons',4,41000,'oil'],
+['03','Fresh Pepper (Ata Rodo)','Baskets',5,35000,'veg'],
+['04','Bawa Pepper (Tatashe)','Bags',5,25000,'veg'],
 ['05','Onions','Bags',4,35000,'veg'],
-['11','Fresh Tomato','Baskets',2.5,100000,'veg'],
+['11','Fresh Tomato','Baskets',3,100000,'veg'],
 ['13','Ugu Leaves','Bundles',4,7000,'veg'],
 ['15','Egusi','Portions',8,7000,'veg'],
 ['24','50cl Bottled Water','Packs',250,3000,'water'],
-['25','Packaging Pack','Packs',35,15000,'pack'],
+['34','Pure Water (sachet)','Bags of 20',40,400,'water'],
+['25','Packaging Pack','Packs',41,15000,'pack'],
 ['26','Kitchen Operations','Days',5,150000,'kops']
 ];
 const q=ITEMS.map(()=>0);

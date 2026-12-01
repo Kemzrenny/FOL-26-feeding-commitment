@@ -15,4 +15,4 @@ A one-page form where members, units and branches pledge food items or cash for 
 
 ## Changing items or prices
 
-Items live in the `ITEMS` array in `index.html` as `[code, name, unit, quantity needed, unit price, group]`. Each code must match the code in row 3 of the sheet above that item's column. To add an item, add a column in the sheet (code in row 3, price in row 4, goal in row 5, header in row 8), update `ITEM_COUNT` in `Code.gs`, and redeploy the script as a new version.
+Items live in the `ITEMS` array in `index.html` as `[code, name, unit, quantity needed, unit price, group]`. Each code must match the code in row 3 of the sheet above that item's column. To add an item, add a column in the sheet (code in row 3, price in row 4, goal in row 5, header in row 8), and add the item to `ITEMS` here with the same code. The script picks up new columns by itself.

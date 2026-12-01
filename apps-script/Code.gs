@@ -11,7 +11,7 @@ const SHEET_NAME = 'Commitments';  // if no tab has this name, the script uses t
 const FIRST_DATA_ROW = 9;   // rows 1-8 hold the title, goal, committed, balance and header
 const FIRST_ITEM_COL = 9;   // column I: first item column
 const CODE_ROW = 3;         // item codes (01, 09, ...) sit in row 3 above each item column
-const ITEM_COUNT = 26;
+// The number of item columns is read from row 3, so adding an item only needs a new column in the sheet.
 const GOAL_ROW = 5;         // GOAL row
 const COMMITTED_ROW = 6;    // COMMITTED row
 
@@ -25,7 +25,7 @@ function doPost(e) {
 
     const sh = findSheet_();
     if (!sh) return json_({ ok: false, error: 'Commitments tab not found' });
-    const codes = sh.getRange(CODE_ROW, FIRST_ITEM_COL, 1, ITEM_COUNT).getDisplayValues()[0];
+    const codes = itemCodes_(sh);
     const items = d.items || {};
 
     const row = [
@@ -56,14 +56,21 @@ function doGet(e) {
   const sh = findSheet_();
   if (e && e.parameter && e.parameter.action === 'needs') {
     if (!sh) return json_({ ok: false, error: 'Commitments tab not found' });
-    const codes = sh.getRange(CODE_ROW, FIRST_ITEM_COL, 1, ITEM_COUNT).getDisplayValues()[0];
-    const goal = sh.getRange(GOAL_ROW, FIRST_ITEM_COL, 1, ITEM_COUNT).getValues()[0];
-    const done = sh.getRange(COMMITTED_ROW, FIRST_ITEM_COL, 1, ITEM_COUNT).getValues()[0];
+    const codes = itemCodes_(sh);
+    const goal = sh.getRange(GOAL_ROW, FIRST_ITEM_COL, 1, codes.length).getValues()[0];
+    const done = sh.getRange(COMMITTED_ROW, FIRST_ITEM_COL, 1, codes.length).getValues()[0];
     const needs = {};
     codes.forEach(function (c, i) { if (c) needs[c] = { goal: Number(goal[i]) || 0, committed: Number(done[i]) || 0 }; });
     return json_({ ok: true, needs: needs });
   }
   return json_({ ok: !!sh, message: sh ? 'FOL 2026 commitments endpoint is live. Writing to tab: ' + sh.getName() : 'Endpoint is live, but the Commitments tab was not found.' });
+}
+
+function itemCodes_(sh) {
+  const width = Math.max(1, sh.getLastColumn() - FIRST_ITEM_COL + 1);
+  const row = sh.getRange(CODE_ROW, FIRST_ITEM_COL, 1, width).getDisplayValues()[0];
+  const n = row.findIndex(function (c) { return !String(c).trim(); });
+  return n === -1 ? row : row.slice(0, n);
 }
 
 function findSheet_() {
