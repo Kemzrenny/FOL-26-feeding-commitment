@@ -6,7 +6,8 @@
  * paste this file, then Deploy > New deployment > Web app,
  * Execute as: Me, Who has access: Anyone. Copy the /exec URL into index.html (CONFIG.endpoint).
  */
-const SHEET_NAME = 'Commitments';
+const SPREADSHEET_ID = '';         // leave blank if this script lives inside the sheet (Extensions > Apps Script); otherwise paste the sheet's ID
+const SHEET_NAME = 'Commitments';  // if no tab has this name, the script uses the tab whose H3 says "Item code"
 const FIRST_DATA_ROW = 9;   // rows 1-8 hold the title, goal, committed, balance and header
 const FIRST_ITEM_COL = 9;   // column I: first item column
 const CODE_ROW = 3;         // item codes (01, 09, ...) sit in row 3 above each item column
@@ -20,7 +21,8 @@ function doPost(e) {
     if (d.website) return json_({ ok: true });            // spam trap: real people leave this empty
     if (!d.name || !d.branch || !d.phone) return json_({ ok: false, error: 'Missing details' });
 
-    const sh = SpreadsheetApp.getActive().getSheetByName(SHEET_NAME);
+    const sh = findSheet_();
+    if (!sh) return json_({ ok: false, error: 'Commitments tab not found' });
     const codes = sh.getRange(CODE_ROW, FIRST_ITEM_COL, 1, ITEM_COUNT).getDisplayValues()[0];
     const items = d.items || {};
 
@@ -49,7 +51,18 @@ function doPost(e) {
 }
 
 function doGet() {
-  return json_({ ok: true, message: 'FOL 2026 commitments endpoint is live.' });
+  const sh = findSheet_();
+  return json_({ ok: !!sh, message: sh ? 'FOL 2026 commitments endpoint is live. Writing to tab: ' + sh.getName() : 'Endpoint is live, but the Commitments tab was not found.' });
+}
+
+function findSheet_() {
+  const ss = SPREADSHEET_ID ? SpreadsheetApp.openById(SPREADSHEET_ID) : SpreadsheetApp.getActive();
+  if (!ss) return null;
+  const named = ss.getSheetByName(SHEET_NAME);
+  if (named) return named;
+  return ss.getSheets().find(function (t) {
+    return String(t.getRange(CODE_ROW, FIRST_ITEM_COL - 1).getDisplayValue()).trim() === 'Item code';
+  }) || null;
 }
 
 function text_(v) {
