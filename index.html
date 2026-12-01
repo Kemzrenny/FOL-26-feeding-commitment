@@ -115,6 +115,12 @@ body[data-view=review] #reviewView,body[data-view=done] #doneView{display:block}
 .receipt .pay b{color:#2a1208}
 .receipt .sig{text-align:center;font-size:12px;color:#6e5442;margin-top:12px}
 .doneacts{justify-content:center}
+.pv{display:none;position:fixed;inset:0;z-index:30;background:rgba(11,10,9,.8);padding:16px;overflow:auto}
+.pv.show{display:block}
+.pvin{max-width:460px;margin:0 auto;text-align:center}
+.pvt{color:#fff;font-weight:600;margin:4px 0 12px}
+.pv img{width:100%;height:auto;border-radius:16px;display:block;-webkit-touch-callout:default}
+.pv .btn.ghost{color:#fff;border-color:rgba(255,255,255,.4)}
 .foot{text-align:center;color:var(--mute);font-size:14px;margin-top:24px}
 @media(max-width:640px){.mode{grid-template-columns:minmax(0,1fr)}.head{grid-template-columns:minmax(0,1fr)}.marks{grid-auto-flow:column;justify-content:start;align-items:center}.marks .fol{width:70px}.marks .tor{width:96px}
 .grid2{grid-template-columns:minmax(0,1fr)}.row{grid-template-columns:minmax(0,1fr) auto}.val{grid-column:1/-1;text-align:left;margin-top:-6px}.info dl{grid-template-columns:minmax(0,1fr)}.info dd{margin-bottom:8px}}
@@ -226,6 +232,17 @@ body[data-view=review] #reviewView,body[data-view=done] #doneView{display:block}
   <div class="tot"><small id="cnt">Nothing chosen yet</small><span class="num" id="total">₦0</span></div>
   <div><button type="button" class="btn" id="review">Review my commitment</button><p class="err" id="err"></p></div>
 </div></div>
+
+<div class="pv" id="preview" role="dialog" aria-modal="true" aria-label="Your commitment image">
+  <div class="pvin">
+    <p class="pvt">Press and hold the image to save it to your phone</p>
+    <img id="pvImg" alt="Your Festival of Life 2026 commitment">
+    <div class="acts" style="justify-content:center">
+      <a class="btn" id="pvDl" download="FOL-2026-commitment.png" href="#">Download image</a>
+      <button type="button" class="btn ghost" id="pvClose">Close</button>
+    </div>
+  </div>
+</div>
 
 <script>
 {
@@ -362,7 +379,7 @@ $('send').addEventListener('click',async()=>{
     const j=await r.json().catch(()=>({ok:r.ok}));
     if(!j.ok)throw new Error(j.error||'Not saved');
     last=details();renderDetails($('doneBody'),last);$('copyMsg').textContent='';
-    resetForm();go('done');
+    resetForm();go('done');prepareShot();
   }catch(e){
     $('sendMsg').textContent='Sorry, your commitment could not be sent. Check your connection and try again.';
   }finally{sending=false;b.disabled=false;b.textContent='Submit commitment'}
@@ -375,24 +392,38 @@ function resetForm(){
 $('again').addEventListener('click',()=>go('form'));
 const copy=async(t,el)=>{try{await navigator.clipboard.writeText(t);el.textContent='Copied.'}catch(_){el.textContent='Copy was blocked here; please take a screenshot instead.'}};
 $('copy').addEventListener('click',()=>{if(last)copy(textSummary(last),$('copyMsg'))});
-let h2c=null;
-const loadH2C=()=>h2c||(h2c=new Promise((ok,no)=>{const sc=document.createElement('script');sc.src='https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js';sc.onload=()=>ok(window.html2canvas);sc.onerror=no;document.head.append(sc)}));
-$('saveImg').addEventListener('click',async()=>{
-  const b=$('saveImg'),msg=$('copyMsg');b.disabled=true;b.textContent='Preparing…';msg.textContent='';
-  try{
+let h2c=null,shot=null;
+const loadH2C=()=>h2c||(h2c=new Promise((ok,no)=>{const sc=document.createElement('script');sc.src='https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js';sc.onload=()=>ok(window.html2canvas);sc.onerror=()=>{h2c=null;no(new Error('load'))};document.head.append(sc)}));
+/* Draw the thank-you card as soon as it shows, so tapping Save can share it straight away (phones only allow sharing right after a tap). */
+function prepareShot(){
+  shot=(async()=>{
+    await new Promise(r=>setTimeout(r,600));
     const html2canvas=await loadH2C();
-    const canvas=await html2canvas($('receipt'),{scale:2,backgroundColor:null,useCORS:true});
-    const blob=await new Promise(r=>canvas.toBlob(r,'image/png'));
-    const file=new File([blob],'FOL-2026-commitment.png',{type:'image/png'});
-    if(navigator.canShare&&navigator.canShare({files:[file]})){
-      try{await navigator.share({files:[file],title:'My Festival of Life 2026 commitment'})}catch(e){if(e.name!=='AbortError')throw e}
-    }else{
-      const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=file.name;document.body.append(a);a.click();a.remove();
-      setTimeout(()=>URL.revokeObjectURL(a.href),4000);msg.textContent='Saved to your downloads.';
-    }
-  }catch(e){msg.textContent='Couldn\'t save the image here; please take a screenshot instead.'}
-  finally{b.disabled=false;b.textContent='Save as image'}
+    const canvas=await html2canvas($('receipt'),{scale:2,backgroundColor:'#fffaf3',useCORS:true});
+    const url=canvas.toDataURL('image/png');
+    const blob=await (await fetch(url)).blob();
+    return {url,file:new File([blob],'FOL-2026-commitment.png',{type:'image/png'})};
+  })();
+  shot.catch(()=>{shot=null});
+}
+function showPreview(url){
+  $('pvImg').src=url;$('pvDl').href=url;$('preview').classList.add('show');$('pvClose').focus();
+}
+$('saveImg').addEventListener('click',async()=>{
+  const b=$('saveImg'),msg=$('copyMsg');msg.textContent='';
+  if(!shot)prepareShot();
+  b.disabled=true;b.textContent='Preparing…';
+  let s;
+  try{s=await shot}catch(e){msg.textContent='Couldn\'t create the image. Please take a screenshot instead.';b.disabled=false;b.textContent='Save as image';return}
+  b.disabled=false;b.textContent='Save as image';
+  if(navigator.canShare&&navigator.canShare({files:[s.file]})){
+    try{await navigator.share({files:[s.file],title:'My Festival of Life 2026 commitment'});return}
+    catch(e){if(e.name==='AbortError')return}
+  }
+  showPreview(s.url);
 });
+$('pvClose').addEventListener('click',()=>$('preview').classList.remove('show'));
+$('preview').addEventListener('click',e=>{if(e.target===$('preview'))$('preview').classList.remove('show')});
 $('cpAcct').addEventListener('click',()=>copy('1971443424',$('acctMsg')));
 update();
 }
