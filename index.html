@@ -79,7 +79,11 @@ summary{cursor:pointer;color:var(--accent);font-weight:600;min-height:28px}
 .btn.ghost{background:transparent;color:var(--ink);border:1px solid var(--line)}
 .err{color:var(--accent);font-size:14px;margin:6px 0 0;min-height:1em}
 .view{display:none}
-body:not([data-view=form]) .head p{display:none}
+body:not([data-view=form]) .head{grid-template-columns:minmax(0,1fr);margin-top:14px}
+body:not([data-view=form]) .head>div:first-child{display:none}
+body:not([data-view=form]) .marks{grid-auto-flow:column;justify-content:start;align-items:center;gap:14px}
+body:not([data-view=form]) .marks .fol{width:64px}body:not([data-view=form]) .marks .tor{width:90px}
+body:not([data-view=form]) .hero{padding-bottom:100px}
 body[data-view=review] #f,body[data-view=review] .stub,body[data-view=done] #f,body[data-view=done] .stub{display:none}
 body[data-view=review] #reviewView,body[data-view=done] #doneView{display:block}
 .acts{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}
