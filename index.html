@@ -63,6 +63,13 @@ summary{cursor:pointer;color:var(--accent);font-weight:600;min-height:28px}
 .xn{grid-column:1/-1;margin-top:-4px}
 .mini{width:100%;border-collapse:collapse;margin-top:6px;font-size:14px}
 .mini td{padding:4px 0;border-bottom:1px dashed var(--line)}.mini td:last-child{text-align:right;white-space:nowrap}
+.mode{margin:20px 0 0;padding:16px;border:2px solid var(--yellow);border-radius:16px;background:color-mix(in srgb,var(--yellow) 12%,var(--card));display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.mode legend{float:left;width:100%;padding:0;margin:0 0 4px;font:700 18px Outfit,sans-serif;grid-column:1/-1}
+.opt{display:flex;gap:12px;align-items:flex-start;margin:0;padding:14px;border:2px solid var(--line);border-radius:14px;background:var(--card);cursor:pointer;font-weight:400}
+.opt input{width:22px;height:22px;min-height:0;margin:2px 0 0;flex:none;accent-color:var(--red)}
+.opt b{display:block;font-size:16px}.opt small{display:block;color:var(--mute);font-size:14px;margin-top:2px}
+.opt:has(input:checked){border-color:var(--red);box-shadow:0 0 0 3px color-mix(in srgb,var(--red) 18%,transparent)}
+.opt:has(input:checked) b{color:var(--accent)}
 .chk{display:flex;gap:10px;align-items:flex-start;margin-top:16px;font-weight:500}
 .chk input{width:22px;height:22px;min-height:0;margin-top:2px;flex:none}
 .info dl{display:grid;grid-template-columns:9em minmax(0,1fr);gap:10px 14px;margin:0}
@@ -109,7 +116,7 @@ body[data-view=review] #reviewView,body[data-view=done] #doneView{display:block}
 .receipt .sig{text-align:center;font-size:12px;color:#6e5442;margin-top:12px}
 .doneacts{justify-content:center}
 .foot{text-align:center;color:var(--mute);font-size:14px;margin-top:24px}
-@media(max-width:640px){.head{grid-template-columns:minmax(0,1fr)}.marks{grid-auto-flow:column;justify-content:start;align-items:center}.marks .fol{width:70px}.marks .tor{width:96px}
+@media(max-width:640px){.mode{grid-template-columns:minmax(0,1fr)}.head{grid-template-columns:minmax(0,1fr)}.marks{grid-auto-flow:column;justify-content:start;align-items:center}.marks .fol{width:70px}.marks .tor{width:96px}
 .grid2{grid-template-columns:minmax(0,1fr)}.row{grid-template-columns:minmax(0,1fr) auto}.val{grid-column:1/-1;text-align:left;margin-top:-6px}.info dl{grid-template-columns:minmax(0,1fr)}.info dd{margin-bottom:8px}}
 @media(prefers-reduced-motion:no-preference){.row{transition:background .25s}body[data-view=done] .receipt{animation:pop .45s ease-out}@keyframes pop{from{transform:scale(.95);opacity:0}}}
 </style>
@@ -148,7 +155,11 @@ body[data-view=review] #reviewView,body[data-view=done] #doneView{display:block}
       <h2>What would you like to give?</h2>
       <p class="sub">Each item shows what we need in total to feed 1,000 people over five days. Give any quantity, part or all of it.</p>
       <div id="items"></div>
-      <label class="chk"><input type="checkbox" id="cashEq"> I'll send the cash equivalent of the items I've chosen, instead of buying them.</label>
+      <fieldset class="mode">
+        <legend>How will you give these items?</legend>
+        <label class="opt"><input type="radio" name="mode" value="items" id="modeItems" checked><span><b>I'll buy and bring the items</b><small>Drop them off at the church before 23 December.</small></span></label>
+        <label class="opt"><input type="radio" name="mode" value="cash" id="cashEq"><span><b>I'll send the cash equivalent</b><small id="eqAmt">Transfer the value of your items to the church account instead.</small></span></label>
+      </fieldset>
     </section>
 
     <section class="card">
@@ -288,6 +299,7 @@ function update(){
   const n=q.filter(v=>v>0).length,c=cashAmt();
   $('cnt').textContent=n?`${n} item${n>1?'s':''}${c?' + cash gift':''} · total value`:(c?'Cash gift':'Nothing chosen yet');
   $('total').textContent=naira(itemTotal()+c);
+  $('eqAmt').textContent=itemTotal()?`Transfer ${naira(itemTotal())} to the church account below instead of buying the items.`:'Transfer the value of your items to the church account instead.';
 }
 $('items').addEventListener('click',e=>{const b=e.target.closest('button[data-d]');if(b){const i=+b.dataset.i;set(i,q[i]+Number(b.dataset.d))}});
 $('items').addEventListener('change',e=>{if(e.target.matches('input[data-i]'))set(+e.target.dataset.i,e.target.value)});
@@ -315,7 +327,7 @@ function renderDetails(el,d){
   const row=(k,v,cls)=>{const r=document.createElement('div');r.className='r'+(cls?' '+cls:'');const a=document.createElement('span');a.className='k';a.textContent=k;const b=document.createElement('span');b.textContent=v;r.append(a,b);el.append(r)};
   const head=t=>{const h=document.createElement('h4');h.textContent=t;el.append(h)};
   head('Your details');row('Name',d.name);row('Branch',d.branch);row('Phone',d.phone);
-  if(d.items.length){head(d.cashEq?'Items (sending the cash equivalent)':'Items');d.items.forEach(([n,qty,v])=>row(n+' · '+qty,naira(v)))}
+  if(d.items.length){head('Items');d.items.forEach(([n,qty,v])=>row(n+' · '+qty,naira(v)));row('How you\'ll give',d.cashEq?'Sending the cash equivalent':'Buying and bringing the items')}
   if(d.cash)row('Other cash gift',naira(d.cash));
   row('Total',naira(d.total),'tt');
   if(d.date)row('Bringing it on',niceDate(d.date));
@@ -359,7 +371,7 @@ $('send').addEventListener('click',async()=>{
 function resetForm(){
   ITEMS.forEach((_,i)=>set(i,0));
   ['cname','branch','phone','cash','ddate','notes'].forEach(id=>$(id).value='');
-  $('cashEq').checked=false;update();
+  $('modeItems').checked=true;update();
 }
 $('again').addEventListener('click',()=>go('form'));
 const copy=async(t,el)=>{try{await navigator.clipboard.writeText(t);el.textContent='Copied.'}catch(_){el.textContent='Copy was blocked here; please take a screenshot instead.'}};
