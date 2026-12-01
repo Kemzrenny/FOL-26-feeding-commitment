@@ -12,6 +12,8 @@ const FIRST_DATA_ROW = 9;   // rows 1-8 hold the title, goal, committed, balance
 const FIRST_ITEM_COL = 9;   // column I: first item column
 const CODE_ROW = 3;         // item codes (01, 09, ...) sit in row 3 above each item column
 const ITEM_COUNT = 26;
+const GOAL_ROW = 5;         // GOAL row
+const COMMITTED_ROW = 6;    // COMMITTED row
 
 function doPost(e) {
   const lock = LockService.getScriptLock();
@@ -50,8 +52,17 @@ function doPost(e) {
   }
 }
 
-function doGet() {
+function doGet(e) {
   const sh = findSheet_();
+  if (e && e.parameter && e.parameter.action === 'needs') {
+    if (!sh) return json_({ ok: false, error: 'Commitments tab not found' });
+    const codes = sh.getRange(CODE_ROW, FIRST_ITEM_COL, 1, ITEM_COUNT).getDisplayValues()[0];
+    const goal = sh.getRange(GOAL_ROW, FIRST_ITEM_COL, 1, ITEM_COUNT).getValues()[0];
+    const done = sh.getRange(COMMITTED_ROW, FIRST_ITEM_COL, 1, ITEM_COUNT).getValues()[0];
+    const needs = {};
+    codes.forEach(function (c, i) { if (c) needs[c] = { goal: Number(goal[i]) || 0, committed: Number(done[i]) || 0 }; });
+    return json_({ ok: true, needs: needs });
+  }
   return json_({ ok: !!sh, message: sh ? 'FOL 2026 commitments endpoint is live. Writing to tab: ' + sh.getName() : 'Endpoint is live, but the Commitments tab was not found.' });
 }
 
