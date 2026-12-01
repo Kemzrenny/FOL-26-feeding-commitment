@@ -78,25 +78,39 @@ summary{cursor:pointer;color:var(--accent);font-weight:600;min-height:28px}
 .btn:disabled{opacity:.6;cursor:wait}
 .btn.ghost{background:transparent;color:var(--ink);border:1px solid var(--line)}
 .err{color:var(--accent);font-size:14px;margin:6px 0 0;min-height:1em}
-.done{display:none}.done.show{display:block}
-pre{white-space:pre-wrap;background:var(--soft);border:1px solid var(--line);border-radius:12px;padding:14px;font:14px/1.5 "Hanken Grotesk",sans-serif}
-.acts{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px}
-.thanks{display:none;position:fixed;inset:0;z-index:20;background:rgba(11,10,9,.72);padding:16px;place-items:center}
-.thanks.show{display:grid}
-.tcard{background:var(--red);color:#fff;border-radius:22px;max-width:520px;width:100%;padding:clamp(24px,5vw,40px);text-align:center;position:relative;overflow:hidden}
-.tcard img{width:120px;height:auto;margin-bottom:8px}
-.tcard h2{font-size:clamp(28px,5vw,38px);line-height:1.1;margin:0 0 10px}
-.tcard blockquote{margin:18px 0;padding:16px;border-radius:14px;background:rgba(0,0,0,.18);font-size:17px;line-height:1.6;color:#fff3c4}
-.tcard cite{display:block;margin-top:8px;font-style:normal;font-weight:700;color:var(--yellow)}
-.tcard p{color:#fde4d6;margin:0 0 6px}
-.tcard .btn{background:var(--yellow);color:var(--black);margin-top:10px}
+.view{display:none}
+body:not([data-view=form]) .head p{display:none}
+body[data-view=review] #f,body[data-view=review] .stub,body[data-view=done] #f,body[data-view=done] .stub{display:none}
+body[data-view=review] #reviewView,body[data-view=done] #doneView{display:block}
+.acts{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}
+.rc{border-top:1px solid var(--line);margin-top:12px}
+.rc .r{display:flex;justify-content:space-between;gap:12px;padding:8px 0;border-bottom:1px dashed var(--line);font-size:15px}
+.rc .r span:last-child{text-align:right;font-weight:600;font-variant-numeric:tabular-nums}
+.rc .k{color:var(--mute)}
+.rc h4{margin:14px 0 2px;font:700 14px Outfit,sans-serif;color:var(--accent)}
+.rc .tt{font:800 20px Outfit,sans-serif;color:var(--accent);border-bottom:0}
+.receipt{max-width:520px;margin:0 auto;border-radius:22px;overflow:hidden;background:#fffaf3;color:#2a1208;box-shadow:0 18px 40px -22px rgba(60,10,10,.6)}
+.receipt .top2{background:var(--red);color:#fff;text-align:center;padding:26px 22px 22px}
+.receipt .top2 img{width:84px;height:auto}
+.receipt h2{font-size:clamp(24px,5vw,30px);line-height:1.1;margin:8px 0 6px}
+.receipt .top2 p{margin:0;color:#fde4d6;font-size:15px}
+.receipt blockquote{margin:14px 0 0;padding:14px;border-radius:14px;background:rgba(0,0,0,.18);font-size:15px;line-height:1.55;color:#fff3c4}
+.receipt cite{display:block;margin-top:6px;font-style:normal;font-weight:700;color:var(--yellow);font-size:14px}
+.receipt .body2{padding:6px 22px 20px}
+.receipt .rc{--line:#e4d3bf;--mute:#6e5442;--accent:#800d10;border-top:0;margin-top:0}
+.receipt .rc .r{font-size:13px;padding:6px 0}
+.receipt .rc .tt{font-size:17px}
+.receipt .pay{margin-top:12px;padding:10px 12px;border-radius:12px;background:#f3e8dc;font-size:12px;line-height:1.5;color:#4d3426}
+.receipt .pay b{color:#2a1208}
+.receipt .sig{text-align:center;font-size:12px;color:#6e5442;margin-top:12px}
+.doneacts{justify-content:center}
 .foot{text-align:center;color:var(--mute);font-size:14px;margin-top:24px}
 @media(max-width:640px){.head{grid-template-columns:minmax(0,1fr)}.marks{grid-auto-flow:column;justify-content:start;align-items:center}.marks .fol{width:70px}.marks .tor{width:96px}
 .grid2{grid-template-columns:minmax(0,1fr)}.row{grid-template-columns:minmax(0,1fr) auto}.val{grid-column:1/-1;text-align:left;margin-top:-6px}.info dl{grid-template-columns:minmax(0,1fr)}.info dd{margin-bottom:8px}}
-@media(prefers-reduced-motion:no-preference){.row{transition:background .25s}.thanks.show .tcard{animation:pop .4s ease-out}@keyframes pop{from{transform:scale(.94);opacity:0}}}
+@media(prefers-reduced-motion:no-preference){.row{transition:background .25s}body[data-view=done] .receipt{animation:pop .45s ease-out}@keyframes pop{from{transform:scale(.95);opacity:0}}}
 </style>
 </head>
-<body>
+<body data-view="form">
 <header class="hero">
   <div class="top"><img class="g" src="assets/gccc-logo.png" alt="Glory Centre Community Church"><span>23–27 December 2026 · Ojodu, Lagos</span></div>
   <div class="head">
@@ -156,35 +170,47 @@ pre{white-space:pre-wrap;background:var(--soft);border:1px solid var(--line);bor
       <p class="err" id="acctMsg"></p>
     </section>
 
-    <section class="card done" id="done" aria-live="polite">
-      <h2>Your commitment</h2>
-      <p class="sub" id="doneMsg"></p>
-      <pre id="summary"></pre>
-      <div class="acts">
-        <button type="button" class="btn" id="send">Submit commitment</button>
-        <button type="button" class="btn ghost" id="copy">Copy summary</button>
-        <button type="button" class="btn ghost" id="edit">Edit</button>
-      </div>
-      <p class="err" id="copyMsg"></p>
-    </section>
     <p class="foot">Extravagant grace calls for extravagant celebration · Welfare Team, Glory Centre Community Church</p>
   </form>
+
+  <section class="card view" id="reviewView" aria-live="polite">
+    <h2>Review your commitment</h2>
+    <p class="sub">Please check the details below, then submit.</p>
+    <div id="reviewBody"></div>
+    <div class="acts">
+      <button type="button" class="btn" id="send">Submit commitment</button>
+      <button type="button" class="btn ghost" id="edit">Edit</button>
+    </div>
+    <p class="err" id="sendMsg"></p>
+  </section>
+
+  <section class="view" id="doneView" aria-live="polite">
+    <div class="receipt" id="receipt">
+      <div class="top2">
+        <img src="assets/fol-logo.webp" alt="Festival of Life">
+        <h2 id="tyH">Thank you for giving. God bless you!</h2>
+        <p>Your gift will help feed everyone at Festival of Life 2026.</p>
+        <blockquote>The LORD bless you and keep you; the LORD make His face shine upon you, and be gracious to you; the LORD lift up His countenance upon you, and give you peace.<cite>Numbers 6:24–26 (NKJV)</cite></blockquote>
+      </div>
+      <div class="body2">
+        <div class="rc" id="doneBody"></div>
+        <div class="pay"><b>Cash:</b> Glory Realms Community Ministry Storehouse Account · Access Bank · <b>1971443424</b><br><b>Drop-off:</b> 28 Efon Alaye Str., off Olajide, Ojodu, Lagos</div>
+        <p class="sig">Festival of Life 2026 · Glory Centre Community Church</p>
+      </div>
+    </div>
+    <div class="acts doneacts">
+      <button type="button" class="btn" id="saveImg">Save as image</button>
+      <button type="button" class="btn ghost" id="copy">Copy details</button>
+      <button type="button" class="btn ghost" id="again">Make another commitment</button>
+    </div>
+    <p class="err" id="copyMsg" style="text-align:center"></p>
+  </section>
 </main>
 
 <div class="stub"><div class="in">
   <div class="tot"><small id="cnt">Nothing chosen yet</small><span class="num" id="total">₦0</span></div>
   <div><button type="button" class="btn" id="review">Review my commitment</button><p class="err" id="err"></p></div>
 </div></div>
-
-<div class="thanks" id="thanks" role="dialog" aria-modal="true" aria-labelledby="tyH">
-  <div class="tcard">
-    <img src="assets/fol-logo.webp" alt="">
-    <h2 id="tyH">Thank you for giving. God bless you!</h2>
-    <p>Your gift will help feed everyone at Festival of Life 2026.</p>
-    <blockquote>The LORD bless thee, and keep thee: The LORD make his face shine upon thee, and be gracious unto thee: The LORD lift up his countenance upon thee, and give thee peace.<cite>Numbers 6:24–26</cite></blockquote>
-        <button type="button" class="btn" id="close">Close</button>
-  </div>
-</div>
 
 <script>
 {
@@ -196,7 +222,7 @@ const KOPS=[['Cooking gas refill (small)','5 a day',25000],['Detergent, soap & h
 /* code, name, unit, need, price, group */
 const G=[['grain','Grains, tubers & bread','#eda60e'],['prot','Protein','#800d10'],['oil','Oils & seasoning','#b4d030'],['veg','Fresh produce & soup','#2d6562'],['water','Water','#96d0c2'],['pack','Packaging','#ec6d5e'],['kops','Kitchen operations','#6e5442']];
 const ITEMS=[
-['01','Rice (brand pending)','Bags (50kg)',10,70000,'grain'],
+['01','Rice','Bags (50kg)',10,70000,'grain'],
 ['09','Yam','Bags',15,18000,'grain'],
 ['14','Semo / Swallow Flour (20kg)','Bags (20kg)',8,38000,'grain'],
 ['17','Oloyin Beans (Large)','Bags',3.5,75000,'grain'],
@@ -264,17 +290,8 @@ $('items').addEventListener('change',e=>{if(e.target.matches('input[data-i]'))se
 $('cash').addEventListener('input',()=>{const n=cashAmt();$('cash').value=n?n.toLocaleString('en-NG'):'';update()});
 $('f').addEventListener('submit',e=>e.preventDefault());
 
-/* one line per item: "[01] Rice (brand pending) × 2 Bags (50kg)". The sheet reads the number after × for each code. */
+/* one line per item: "[01] Rice × 2 Bags (50kg)". The sheet reads the number after × for each code. */
 const itemsText=()=>ITEMS.map((it,i)=>q[i]>0?`[${it[0]}] ${it[1]} × ${fq(q[i])} ${it[2]} (${naira(q[i]*it[4])})`:null).filter(Boolean).join('\n');
-function summary(){
-  const L=['FESTIVAL OF LIFE 2026: FEEDING COMMITMENT','Name: '+$('cname').value.trim(),'Branch: '+$('branch').value,'Phone: '+$('phone').value.trim(),'',
-   'Items:',itemsText()||'None'];
-  if($('cashEq').checked)L.push('(Sending the cash equivalent of these items)');
-  L.push('','Item value: '+naira(itemTotal()),'Other cash gift: '+naira(cashAmt()),'Total: '+naira(itemTotal()+cashAmt()));
-  if($('ddate').value)L.push('Bringing it on: '+$('ddate').value);
-  if($('notes').value.trim())L.push('Notes: '+$('notes').value.trim());
-  return L.join('\n');
-}
 function payload(){
   const items={};ITEMS.forEach((it,i)=>{if(q[i]>0)items[it[0]]=q[i]});
   return {name:$('cname').value.trim(),branch:$('branch').value,phone:$('phone').value.trim(),
@@ -282,40 +299,85 @@ function payload(){
     items,value:Math.round(itemTotal()),cash:cashAmt(),date:$('ddate').value,notes:$('notes').value.trim(),
     website:$('website').value};
 }
+function details(){
+  const d={name:$('cname').value.trim(),branch:$('branch').value,phone:$('phone').value.trim(),
+    items:ITEMS.map((it,i)=>q[i]>0?[it[1],`${fq(q[i])} ${it[2]}`,q[i]*it[4]]:null).filter(Boolean),
+    cashEq:$('cashEq').checked,value:itemTotal(),cash:cashAmt(),date:$('ddate').value,notes:$('notes').value.trim()};
+  d.total=d.value+d.cash;return d;
+}
+const niceDate=v=>v?new Date(v+'T12:00:00').toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short',year:'numeric'}):'';
+function renderDetails(el,d){
+  el.textContent='';el.classList.add('rc');
+  const row=(k,v,cls)=>{const r=document.createElement('div');r.className='r'+(cls?' '+cls:'');const a=document.createElement('span');a.className='k';a.textContent=k;const b=document.createElement('span');b.textContent=v;r.append(a,b);el.append(r)};
+  const head=t=>{const h=document.createElement('h4');h.textContent=t;el.append(h)};
+  head('Your details');row('Name',d.name);row('Branch',d.branch);row('Phone',d.phone);
+  if(d.items.length){head(d.cashEq?'Items (sending the cash equivalent)':'Items');d.items.forEach(([n,qty,v])=>row(n+' · '+qty,naira(v)))}
+  if(d.cash)row('Other cash gift',naira(d.cash));
+  row('Total',naira(d.total),'tt');
+  if(d.date)row('Bringing it on',niceDate(d.date));
+  if(d.notes)row('Notes',d.notes);
+}
+function textSummary(d){
+  const L=['FESTIVAL OF LIFE 2026: FEEDING COMMITMENT','Name: '+d.name,'Branch: '+d.branch,'Phone: '+d.phone,''];
+  if(d.items.length){L.push('Items'+(d.cashEq?' (sending the cash equivalent):':':'));d.items.forEach(([n,qty,v])=>L.push(`- ${n}: ${qty} (${naira(v)})`))}
+  if(d.cash)L.push('Other cash gift: '+naira(d.cash));
+  L.push('Total: '+naira(d.total));
+  if(d.date)L.push('Bringing it on: '+niceDate(d.date));
+  if(d.notes)L.push('Notes: '+d.notes);
+  L.push('','Account: Glory Realms Community Ministry Storehouse Account, Access Bank, 1971443424','Drop-off: 28 Efon Alaye Str., off Olajide, Ojodu, Lagos');
+  return L.join('\n');
+}
+let last=null;
+const go=v=>{document.body.dataset.view=v;window.scrollTo({top:0,behavior:'smooth'})};
 $('review').addEventListener('click',()=>{
   const miss=[['cname','your name'],['branch','your branch'],['phone','a phone number']].filter(([id])=>!$(id).value.trim());
   if(miss.length){$('err').textContent='Please add '+miss.map(m=>m[1]).join(', ')+'.';$(miss[0][0]).focus();return}
   if(!itemTotal()&&!cashAmt()){$('err').textContent='Choose at least one item or enter a cash gift.';return}
-  $('err').textContent='';$('copyMsg').textContent='';$('summary').textContent=summary();
-  $('doneMsg').textContent=CONFIG.endpoint?'Check the details, then tap Submit commitment.':'Online submission isn\'t connected yet. Copy your summary and send it to the welfare team.';
-  $('send').style.display=CONFIG.endpoint?'':'none';
-  $('done').classList.add('show');$('done').scrollIntoView({behavior:'smooth',block:'start'});
+  $('err').textContent='';$('sendMsg').textContent='';
+  renderDetails($('reviewBody'),details());go('review');
 });
+$('edit').addEventListener('click',()=>go('form'));
 let sending=false;
 $('send').addEventListener('click',async()=>{
-  if(sending||!CONFIG.endpoint)return;
-  sending=true;const b=$('send');b.disabled=true;b.textContent='Sending…';$('copyMsg').textContent='';
+  if(sending)return;
+  if(!CONFIG.endpoint){$('sendMsg').textContent='Online submission isn\'t connected yet.';return}
+  sending=true;const b=$('send');b.disabled=true;b.textContent='Sending…';$('sendMsg').textContent='';
   try{
     const r=await fetch(CONFIG.endpoint,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(payload())});
     const j=await r.json().catch(()=>({ok:r.ok}));
     if(!j.ok)throw new Error(j.error||'Not saved');
-    $('thanks').classList.add('show');$('close').focus();
-    resetForm();
+    last=details();renderDetails($('doneBody'),last);$('copyMsg').textContent='';
+    resetForm();go('done');
   }catch(e){
-    $('copyMsg').textContent='Sorry, your commitment could not be sent. Check your connection and try again, or copy the summary and send it to the welfare team.';
+    $('sendMsg').textContent='Sorry, your commitment could not be sent. Check your connection and try again.';
   }finally{sending=false;b.disabled=false;b.textContent='Submit commitment'}
 });
 function resetForm(){
   ITEMS.forEach((_,i)=>set(i,0));
   ['cname','branch','phone','cash','ddate','notes'].forEach(id=>$(id).value='');
-  $('cashEq').checked=false;$('done').classList.remove('show');update();
+  $('cashEq').checked=false;update();
 }
-$('close').addEventListener('click',()=>$('thanks').classList.remove('show'));
-$('thanks').addEventListener('click',e=>{if(e.target===$('thanks'))$('thanks').classList.remove('show')});
-document.addEventListener('keydown',e=>{if(e.key==='Escape')$('thanks').classList.remove('show')});
-$('edit').addEventListener('click',()=>{$('done').classList.remove('show');window.scrollTo({top:0,behavior:'smooth'})});
-const copy=async(t,el)=>{try{await navigator.clipboard.writeText(t);el.textContent='Copied.'}catch(_){el.textContent='Copy was blocked here; select the text and copy it.'}};
-$('copy').addEventListener('click',()=>copy($('summary').textContent,$('copyMsg')));
+$('again').addEventListener('click',()=>go('form'));
+const copy=async(t,el)=>{try{await navigator.clipboard.writeText(t);el.textContent='Copied.'}catch(_){el.textContent='Copy was blocked here; please take a screenshot instead.'}};
+$('copy').addEventListener('click',()=>{if(last)copy(textSummary(last),$('copyMsg'))});
+let h2c=null;
+const loadH2C=()=>h2c||(h2c=new Promise((ok,no)=>{const sc=document.createElement('script');sc.src='https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js';sc.onload=()=>ok(window.html2canvas);sc.onerror=no;document.head.append(sc)}));
+$('saveImg').addEventListener('click',async()=>{
+  const b=$('saveImg'),msg=$('copyMsg');b.disabled=true;b.textContent='Preparing…';msg.textContent='';
+  try{
+    const html2canvas=await loadH2C();
+    const canvas=await html2canvas($('receipt'),{scale:2,backgroundColor:null,useCORS:true});
+    const blob=await new Promise(r=>canvas.toBlob(r,'image/png'));
+    const file=new File([blob],'FOL-2026-commitment.png',{type:'image/png'});
+    if(navigator.canShare&&navigator.canShare({files:[file]})){
+      try{await navigator.share({files:[file],title:'My Festival of Life 2026 commitment'})}catch(e){if(e.name!=='AbortError')throw e}
+    }else{
+      const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=file.name;document.body.append(a);a.click();a.remove();
+      setTimeout(()=>URL.revokeObjectURL(a.href),4000);msg.textContent='Saved to your downloads.';
+    }
+  }catch(e){msg.textContent='Couldn\'t save the image here; please take a screenshot instead.'}
+  finally{b.disabled=false;b.textContent='Save as image'}
+});
 $('cpAcct').addEventListener('click',()=>copy('1971443424',$('acctMsg')));
 update();
 }
