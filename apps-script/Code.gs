@@ -1,0 +1,66 @@
+/**
+ * FOL 2026 Feeding Commitments: receives submissions from the commitment page
+ * and adds one row to the "Commitments" tab of this spreadsheet.
+ *
+ * Setup: Extensions > Apps Script in the FOL 2026 Feeding Commitments sheet,
+ * paste this file, then Deploy > New deployment > Web app,
+ * Execute as: Me, Who has access: Anyone. Copy the /exec URL into index.html (CONFIG.endpoint).
+ */
+const SHEET_NAME = 'Commitments';
+const FIRST_DATA_ROW = 9;   // rows 1-8 hold the title, goal, committed, balance and header
+const FIRST_ITEM_COL = 9;   // column I: first item column
+const CODE_ROW = 3;         // item codes (01, 09, ...) sit in row 3 above each item column
+const ITEM_COUNT = 26;
+
+function doPost(e) {
+  const lock = LockService.getScriptLock();
+  lock.waitLock(20000);
+  try {
+    const d = JSON.parse(e.postData.contents || '{}');
+    if (d.website) return json_({ ok: true });            // spam trap: real people leave this empty
+    if (!d.name || !d.branch || !d.phone) return json_({ ok: false, error: 'Missing details' });
+
+    const sh = SpreadsheetApp.getActive().getSheetByName(SHEET_NAME);
+    const codes = sh.getRange(CODE_ROW, FIRST_ITEM_COL, 1, ITEM_COUNT).getDisplayValues()[0];
+    const items = d.items || {};
+
+    const row = [
+      text_(d.name),
+      text_(d.branch),
+      'Pending',
+      d.date ? new Date(d.date + 'T12:00:00') : '',
+      "'" + text_(d.phone).replace(/^'+/, ''),
+      text_(d.itemsText),
+      num_(d.value),
+      num_(d.cash)
+    ];
+    codes.forEach(function (c) { row.push(items[c] ? num_(items[c]) : ''); });
+    row.push(text_(d.notes));
+    row.push(new Date());
+
+    const r = Math.max(sh.getLastRow() + 1, FIRST_DATA_ROW);
+    sh.getRange(r, 1, 1, row.length).setValues([row]);
+    return json_({ ok: true, row: r });
+  } catch (err) {
+    return json_({ ok: false, error: String(err) });
+  } finally {
+    lock.releaseLock();
+  }
+}
+
+function doGet() {
+  return json_({ ok: true, message: 'FOL 2026 commitments endpoint is live.' });
+}
+
+function text_(v) {
+  let s = String(v == null ? '' : v).trim().slice(0, 3000);
+  if (/^[=+\-@]/.test(s)) s = "'" + s;                  // stop text being read as a formula
+  return s;
+}
+function num_(v) {
+  const n = Number(String(v == null ? '' : v).replace(/[^0-9.]/g, ''));
+  return isFinite(n) ? n : 0;
+}
+function json_(o) {
+  return ContentService.createTextOutput(JSON.stringify(o)).setMimeType(ContentService.MimeType.JSON);
+}
