@@ -450,7 +450,8 @@ function prepareShot(){
   shot=(async()=>{
     await new Promise(r=>setTimeout(r,600));
     const html2canvas=await loadH2C();
-    const canvas=await html2canvas($('receipt'),{scale:2,backgroundColor:'#fffaf3',useCORS:true});
+    const canvas=await html2canvas($('receipt'),{scale:2,backgroundColor:'#fffaf3',useCORS:true,
+      onclone:doc=>{const st=doc.createElement('style');st.textContent='*,*::before,*::after{animation:none!important;transition:none!important}.receipt{opacity:1!important;transform:none!important}';doc.head.append(st)}});
     const url=canvas.toDataURL('image/png');
     const blob=await (await fetch(url)).blob();
     return {url,file:new File([blob],'FOL-2026-commitment.png',{type:'image/png'})};
