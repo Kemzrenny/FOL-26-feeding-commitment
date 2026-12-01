@@ -65,8 +65,8 @@ summary{cursor:pointer;color:var(--accent);font-weight:600;min-height:28px}
 .mini td{padding:4px 0;border-bottom:1px dashed var(--line)}.mini td:last-child{text-align:right;white-space:nowrap}
 .mode{margin:20px 0 0;padding:16px;border:2px solid var(--yellow);border-radius:16px;background:color-mix(in srgb,var(--yellow) 12%,var(--card));display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
 .mode legend{float:left;width:100%;padding:0;margin:0 0 4px;font:700 18px Outfit,sans-serif;grid-column:1/-1}
-.opt{display:flex;gap:12px;align-items:flex-start;margin:0;padding:14px;border:2px solid var(--line);border-radius:14px;background:var(--card);cursor:pointer;font-weight:400}
-.opt input{width:22px;height:22px;min-height:0;margin:2px 0 0;flex:none;accent-color:var(--red)}
+.opt{display:flex;gap:12px;align-items:center;margin:0;padding:14px;border:2px solid var(--line);border-radius:14px;background:var(--card);cursor:pointer;font-weight:400}
+.opt input{width:22px;height:22px;min-height:0;margin:0;flex:none;accent-color:var(--red)}
 .opt b{display:block;font-size:16px}.opt small{display:block;color:var(--mute);font-size:14px;margin-top:2px}
 .opt:has(input:checked){border-color:var(--red);box-shadow:0 0 0 3px color-mix(in srgb,var(--red) 18%,transparent)}
 .opt:has(input:checked) b{color:var(--accent)}
@@ -157,8 +157,8 @@ body[data-view=review] #reviewView,body[data-view=done] #doneView{display:block}
       <div id="items"></div>
       <fieldset class="mode">
         <legend>How will you give these items?</legend>
-        <label class="opt"><input type="radio" name="mode" value="items" id="modeItems" checked><span><b>I'll buy and bring the items</b><small>Drop them off at the church before 23 December.</small></span></label>
-        <label class="opt"><input type="radio" name="mode" value="cash" id="cashEq"><span><b>I'll send the cash equivalent</b><small id="eqAmt">Transfer the value of your items to the church account instead.</small></span></label>
+        <label class="opt"><input type="radio" name="mode" value="cash" id="cashEq" checked><span><b>I'll send the cash equivalent</b></span></label>
+        <label class="opt"><input type="radio" name="mode" value="items" id="modeItems"><span><b>I'll buy and bring the items</b></span></label>
       </fieldset>
     </section>
 
@@ -271,8 +271,8 @@ const fq=n=>(Math.round(n*100)/100).toLocaleString('en-NG');
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 $('branch').insertAdjacentHTML('beforeend',BRANCHES.map(b=>`<option>${esc(b)}</option>`).join(''));
 const mini=(rows,head)=>`<details><summary>${head}</summary><table class="mini">${rows.map(r=>`<tr><td>${esc(r[0])} · ${esc(r[1])}</td><td>${naira(r[2])}</td></tr>`).join('')}</table></details>`;
-const extra={'25':'<div class="nd">Plates, soup bowls, spoons, serviettes and nylons for all five days (₦518,500 in total).</div>',
-             '26':'<div class="nd">Gas filling, cleaning, grinding and logistics, about ₦150,000 each day.</div>'};
+const extra={'25':'<div class="nd">Plates, soup bowls, spoons, serviettes and nylons for all five days.</div>',
+             '26':'<div class="nd">Gas filling, cleaning, grinding and logistics.</div>'};
 const need=(it)=>it[0]==='26'?'Sponsor one or more of 5 days · ₦150,000 a day':it[0]==='25'?'Need 35 packs · ₦15,000 a pack':`Need ${fq(it[3])} ${esc(it[2].toLowerCase())} · ${naira(it[4])} each`;
 $('items').innerHTML=G.map(([g,title,col])=>`<div class="grp"><h3><i style="background:${col}"></i>${esc(title)}</h3>`+
  ITEMS.map((it,i)=>it[5]!==g?'':`
@@ -299,7 +299,6 @@ function update(){
   const n=q.filter(v=>v>0).length,c=cashAmt();
   $('cnt').textContent=n?`${n} item${n>1?'s':''}${c?' + cash gift':''} · total value`:(c?'Cash gift':'Nothing chosen yet');
   $('total').textContent=naira(itemTotal()+c);
-  $('eqAmt').textContent=itemTotal()?`Transfer ${naira(itemTotal())} to the church account below instead of buying the items.`:'Transfer the value of your items to the church account instead.';
 }
 $('items').addEventListener('click',e=>{const b=e.target.closest('button[data-d]');if(b){const i=+b.dataset.i;set(i,q[i]+Number(b.dataset.d))}});
 $('items').addEventListener('change',e=>{if(e.target.matches('input[data-i]'))set(+e.target.dataset.i,e.target.value)});
@@ -371,7 +370,7 @@ $('send').addEventListener('click',async()=>{
 function resetForm(){
   ITEMS.forEach((_,i)=>set(i,0));
   ['cname','branch','phone','cash','ddate','notes'].forEach(id=>$(id).value='');
-  $('modeItems').checked=true;update();
+  $('cashEq').checked=true;update();
 }
 $('again').addEventListener('click',()=>go('form'));
 const copy=async(t,el)=>{try{await navigator.clipboard.writeText(t);el.textContent='Copied.'}catch(_){el.textContent='Copy was blocked here; please take a screenshot instead.'}};
