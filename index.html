@@ -185,14 +185,6 @@ body[data-view=review] #reviewView,body[data-view=done] #doneView{display:block}
         <label class="opt"><input type="radio" name="mode" value="cash" id="cashEq" checked><span><b>I'll send the cash equivalent</b></span></label>
         <label class="opt"><input type="radio" name="mode" value="items" id="modeItems"><span><b>I'll buy and bring the items</b></span></label>
       </fieldset>
-    </section>
-
-    <section class="card">
-      <h2>Anything else?</h2>
-      <div class="grid2">
-        <div><label for="cash">Extra cash gift (₦, optional)</label><input id="cash" inputmode="numeric" placeholder="0"></div>
-        <div id="dateWrap" hidden><label for="ddate">When will you bring the items?</label><input id="ddate" type="date" min="2026-12-01" max="2026-12-22"></div>
-      </div>
       <button type="button" class="linkbtn" id="addNote">+ Add a note</button>
       <div id="noteWrap" hidden><label for="notes">Your note</label><textarea id="notes"></textarea></div>
       <input id="website" name="website" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px;width:1px;height:1px">
@@ -358,7 +350,7 @@ function set(i,v){
   const el=$('v'+i);el.textContent=naira(v*ITEMS[i][4]);el.classList.toggle('z',!v);
   $('r'+i).classList.toggle('on',v>0);update();
 }
-const cashAmt=()=>Number($('cash').value.replace(/[^0-9]/g,''))||0;
+const cashAmt=()=>0;
 const itemTotal=()=>q.reduce((s,v,i)=>s+v*ITEMS[i][4],0);
 function update(){
   const n=q.filter(v=>v>0).length,c=cashAmt();
@@ -366,19 +358,18 @@ function update(){
   $('total').textContent=naira(itemTotal()+c);
   const cashMode=$('cashEq').checked,hasItems=itemTotal()>0;
   const showAcct=cashMode||c>0||!hasItems, showDrop=!cashMode&&hasItems;
-  $('acctPart').hidden=!showAcct;$('dropPart').hidden=!showDrop;$('dateWrap').hidden=!showDrop;
+  $('acctPart').hidden=!showAcct;$('dropPart').hidden=!showDrop;
   $('infoH').textContent=showAcct&&showDrop?'Where to send and drop off':showDrop?'Where to drop off':'Where to send it';
 }
 document.querySelectorAll('input[name=mode]').forEach(r=>r.addEventListener('change',update));
 $('addNote').addEventListener('click',()=>{$('noteWrap').hidden=false;$('addNote').hidden=true;$('notes').focus()});
 $('items').addEventListener('click',e=>{const b=e.target.closest('button[data-d]');if(b){const i=+b.dataset.i;set(i,q[i]+Number(b.dataset.d))}});
 $('items').addEventListener('change',e=>{if(e.target.matches('input[data-i]'))set(+e.target.dataset.i,e.target.value)});
-$('cash').addEventListener('input',()=>{const n=cashAmt();$('cash').value=n?n.toLocaleString('en-NG'):'';update()});
 $('f').addEventListener('submit',e=>e.preventDefault());
 
 /* one line per item: "[01] Rice × 2 Bags (50kg)". The sheet reads the number after × for each code. */
 const itemsText=()=>ITEMS.map((it,i)=>q[i]>0?`[${it[0]}] ${it[1]} × ${fq(q[i])} ${it[2]} (${naira(q[i]*it[4])})`:null).filter(Boolean).join('\n');
-const dateVal=()=>$('dateWrap').hidden?'':$('ddate').value;
+const dateVal=()=>'';
 function payload(){
   const items={};ITEMS.forEach((it,i)=>{if(q[i]>0)items[it[0]]=q[i]});
   return {name:$('cname').value.trim(),branch:$('branch').value,phone:$('phone').value.trim(),
@@ -444,7 +435,7 @@ function saveMe(){try{localStorage.setItem(ME,JSON.stringify({name:$('cname').va
 function loadMe(){try{const m=JSON.parse(localStorage.getItem(ME)||'null');if(m){$('cname').value=m.name||'';$('branch').value=m.branch||'';$('phone').value=m.phone||''}}catch(_){}}
 function resetForm(){
   ITEMS.forEach((_,i)=>set(i,0));
-  ['cname','branch','phone','cash','ddate','notes'].forEach(id=>$(id).value='');
+  ['cname','branch','phone','notes'].forEach(id=>$(id).value='');
   $('noteWrap').hidden=true;$('addNote').hidden=false;
   $('cashEq').checked=true;loadMe();update();
 }
