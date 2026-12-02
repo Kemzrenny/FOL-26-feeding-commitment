@@ -308,7 +308,7 @@ const ITEMS=[
 ['24','50cl Bottled Water','Packs',250,3000,'water'],
 ['34','Pure Water (sachet)','Bags of 20',40,400,'water'],
 ['25','Packaging Pack','Packs',41,15000,'pack'],
-['26','Kitchen Operations','Days',5,150000,'kops']
+['26','Kitchen Operations','Days',5,200000,'kops']
 ];
 const q=ITEMS.map(()=>0);
 const $=id=>document.getElementById(id);
@@ -321,7 +321,7 @@ const extra={'25':'<div class="nd">Plates, soup bowls, spoons, serviettes and ny
              '26':'<div class="nd">Gas filling, cleaning, grinding and logistics.</div>'};
 let LIVE=null;
 const unitWord=it=>it[0]==='26'?'days':esc(it[2].toLowerCase());
-const priceTxt=it=>it[0]==='26'?'₦150,000 a day':it[0]==='25'?'₦15,000 a pack':naira(it[4])+' each';
+const priceTxt=it=>it[0]==='26'?'₦200,000 a day':it[0]==='25'?'₦15,000 a pack':naira(it[4])+' each';
 function need(it){
   const goal=it[3],L=LIVE&&LIVE[it[0]];
   if(L&&L.committed>0){
